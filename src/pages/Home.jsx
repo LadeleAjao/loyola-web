@@ -83,12 +83,11 @@ const Home = () => {
         }
       } catch (error) {
         console.error('Error loading stats:', error);
-        // Fallback to sample stats
         setStats({
-          memberCount: 500,
-          supportCount: 50,
-          jobsCount: 100,
-          totalPledges: 10000000,
+          memberCount: 0,
+          supportCount: 0,
+          jobsCount: 0,
+          totalPledges: 0,
         });
       } finally {
         setStatsLoading(false);

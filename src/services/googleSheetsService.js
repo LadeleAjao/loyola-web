@@ -623,18 +623,36 @@ export const getFinancialReportsByYear = async (year) => {
  */
 export const fetchSupportRequestsWithVotes = async () => {
   try {
-    const [requests, voteCounts, pledgeTotals, allComments] = await Promise.all([
+    const [requests, votes] = await Promise.all([
       fetchSupportRequests(),
-      getVoteCounts(),
-      getAllPledgeTotals(),
-      getAllVoteComments(),
+      fetchVotes(),
     ]);
+
+    const voteCounts = {};
+    const pledgeTotals = {};
+    const commentsByRequest = {};
+
+    votes.forEach(vote => {
+      const id = vote.supportRequestId;
+      voteCounts[id] = (voteCounts[id] || 0) + 1;
+      pledgeTotals[id] = (pledgeTotals[id] || 0) + (vote.pledgeAmount || 0);
+      (commentsByRequest[id] ||= []).push({
+        userName: vote.userName,
+        comment: vote.comment,
+        pledgeAmount: vote.pledgeAmount,
+        timestamp: vote.voteTimestamp,
+      });
+    });
+
+    Object.values(commentsByRequest).forEach(comments =>
+      comments.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+    );
 
     return requests.map(request => ({
       ...request,
       votes: voteCounts[request.id] || 0,
       totalPledged: pledgeTotals[request.id] || 0,
-      comments: allComments[request.id] || [],
+      comments: commentsByRequest[request.id] || [],
     }));
   } catch (error) {
     console.error('Error fetching support requests with votes:', error);

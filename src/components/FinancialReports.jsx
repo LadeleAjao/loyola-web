@@ -3,12 +3,6 @@ import { FaFileDownload, FaCalendarAlt, FaFilePdf, FaChevronDown } from 'react-i
 import { fetchFinancialReports } from '../services/googleSheetsService';
 import { Skeleton } from './Skeleton';
 
-// const sampleReports = [
-//   { id: 1, year: '2025', title: 'Annual Financial Report 2025', description: 'Complete financial overview for the year 2025', pdfUrl: '#' },
-//   { id: 2, year: '2024', title: 'Annual Financial Report 2024', description: 'Complete financial overview for the year 2024', pdfUrl: '#' },
-//   { id: 3, year: '2024', title: 'Q4 2024 Report', description: 'Fourth quarter financial summary', pdfUrl: '#' },
-// ];
-
 const FinancialReports = () => {
   const [reports, setReports] = useState([]);
   const [years, setYears] = useState([]);
@@ -16,27 +10,18 @@ const FinancialReports = () => {
   const [loading, setLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
 
-  
-
   useEffect(() => {
     const loadReports = async () => {
       setLoading(true);
       try {
         const data = await fetchFinancialReports();
-        if (data.length > 0) {
-          setReports(data);
-          const uniqueYears = [...new Set(data.map(r => r.year))].sort((a, b) => parseInt(b) - parseInt(a));
-          setYears(uniqueYears);
-        } else {
-          setReports(sampleReports);
-          const uniqueYears = [...new Set(sampleReports.map(r => r.year))].sort((a, b) => parseInt(b) - parseInt(a));
-          setYears(uniqueYears);
-        }
+        setReports(data);
+        const uniqueYears = [...new Set(data.map(r => r.year))].sort((a, b) => parseInt(b) - parseInt(a));
+        setYears(uniqueYears);
       } catch (error) {
         console.error('Error loading financial reports:', error);
-        setReports(sampleReports);
-        const uniqueYears = [...new Set(sampleReports.map(r => r.year))].sort((a, b) => parseInt(b) - parseInt(a));
-        setYears(uniqueYears);
+        setReports([]);
+        setYears([]);
       } finally {
         setLoading(false);
       }
